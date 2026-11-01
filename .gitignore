@@ -6,3 +6,5 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
+practice-05/check-api.js
+practice-05/check-404.js
