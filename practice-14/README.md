@@ -44,33 +44,33 @@ API и PostgreSQL запускаются в отдельных Docker-конте
 
 ## Состав релиза
 
-| Компонент | Версия или образ | Назначение |
-|---|---|---|
-| Node.js | node:24-alpine | API runtime |
-| Node.js локально | 26.9.0 | Разработка и тестирование |
-| Express | 5.1.0 | HTTP API |
-| PostgreSQL локально | 18.6 | Хранение данных |
-| PostgreSQL в Docker | postgres:17-alpine | Контейнерное хранилище |
-| pg | 8.23.0 | Подключение к PostgreSQL |
-| Приложение | 1.0.0 | Итоговая версия |
+| Компонент           | Версия или образ   | Назначение                |
+| ------------------- | ------------------ | ------------------------- |
+| Node.js             | node:24-alpine     | API runtime               |
+| Node.js локально    | 26.9.0             | Разработка и тестирование |
+| Express             | 5.1.0              | HTTP API                  |
+| PostgreSQL локально | 18.6               | Хранение данных           |
+| PostgreSQL в Docker | postgres:17-alpine | Контейнерное хранилище    |
+| pg                  | 8.23.0             | Подключение к PostgreSQL  |
+| Приложение          | 1.0.0              | Итоговая версия           |
 
 ## Конфигурация и секреты
 
 Конфигурация приложения задаётся переменными окружения.
 
-| Переменная | Назначение | Значение по умолчанию |
-|---|---|---|
-| API_HOST | Адрес сервера | 127.0.0.1 |
-| API_PORT | Порт сервера | 5505 |
-| DATABASE_URL | Строка подключения к БД | Обязательный параметр |
-| ENABLE_DEBUG_RESET | Разрешение учебного сброса | false |
-| NODE_ENV | Режим работы | development |
-| LOG_LEVEL | Уровень логирования | info |
-| RELEASE_VERSION | Версия приложения | 0.0.0-local |
-| POSTGRES_DB | Имя контейнерной базы | tip_tasks |
-| POSTGRES_USER | Пользователь PostgreSQL | tip_app |
-| POSTGRES_PASSWORD | Пароль PostgreSQL | Обязательный параметр |
-| SMOKE_BASE_URL | Адрес для smoke-проверки | http://127.0.0.1:5505 |
+| Переменная         | Назначение                 | Значение по умолчанию |
+| ------------------ | -------------------------- | --------------------- |
+| API_HOST           | Адрес сервера              | 127.0.0.1             |
+| API_PORT           | Порт сервера               | 5505                  |
+| DATABASE_URL       | Строка подключения к БД    | Обязательный параметр |
+| ENABLE_DEBUG_RESET | Разрешение учебного сброса | false                 |
+| NODE_ENV           | Режим работы               | development           |
+| LOG_LEVEL          | Уровень логирования        | info                  |
+| RELEASE_VERSION    | Версия приложения          | 0.0.0-local           |
+| POSTGRES_DB        | Имя контейнерной базы      | tip_tasks             |
+| POSTGRES_USER      | Пользователь PostgreSQL    | tip_app               |
+| POSTGRES_PASSWORD  | Пароль PostgreSQL          | Обязательный параметр |
+| SMOKE_BASE_URL     | Адрес для smoke-проверки   | http://127.0.0.1:5505 |
 
 В development допускается включение учебного сброса данных. В production значение ENABLE_DEBUG_RESET=true запрещено и приводит к отказу запуска.
 
@@ -156,19 +156,19 @@ docker compose down
 
 ### Результаты контейнерных проверок
 
-| Проверка | Результат |
-|---|---|
-| Проверка Dockerfile | PASS |
-| Сборка production-образа | PASS |
-| Проверка пользователя контейнера | PASS |
-| Запуск Docker Compose | PASS |
-| Запуск API и PostgreSQL | PASS |
-| Smoke-проверка | PASS |
-| Проверка health endpoints | PASS |
-| Постоянство данных после перезапуска API | PASS |
-| Проверка отказа PostgreSQL | PASS |
-| Вывод JSON-логов | PASS |
-| Остановка контейнеров | PASS |
+| Проверка                                 | Результат |
+| ---------------------------------------- | --------- |
+| Проверка Dockerfile                      | PASS      |
+| Сборка production-образа                 | PASS      |
+| Проверка пользователя контейнера         | PASS      |
+| Запуск Docker Compose                    | PASS      |
+| Запуск API и PostgreSQL                  | PASS      |
+| Smoke-проверка                           | PASS      |
+| Проверка health endpoints                | PASS      |
+| Постоянство данных после перезапуска API | PASS      |
+| Проверка отказа PostgreSQL               | PASS      |
+| Вывод JSON-логов                         | PASS      |
+| Остановка контейнеров                    | PASS      |
 
 Успешное выполнение подтверждается запуском GitHub Actions:
 
@@ -186,17 +186,17 @@ npm run release:files
 npm run release:check
 ```
 
-| Проверка | Локально | CI | Доказательство |
-|---|---|---|---|
-| Format + lint | PASS | PASS | Prettier, ESLint |
-| Unit + HTTP | 56/56 PASS | PASS | npm run quality |
-| Покрытие строк | 96,11% | PASS | Минимум 85% |
-| Покрытие функций | 92,31% | PASS | Минимум 85% |
-| Покрытие ветвей | 91,15% | PASS | Минимум 75% |
-| PostgreSQL | 1/1 PASS | PASS | npm run test:db |
-| Релизные документы | PASS | PASS | npm run release:files |
-| Docker image | Не выполнялось | PASS | GitHub Actions |
-| Smoke | Не выполнялось | PASS | GitHub Actions |
+| Проверка           | Локально       | CI   | Доказательство        |
+| ------------------ | -------------- | ---- | --------------------- |
+| Format + lint      | PASS           | PASS | Prettier, ESLint      |
+| Unit + HTTP        | 56/56 PASS     | PASS | npm run quality       |
+| Покрытие строк     | 96,11%         | PASS | Минимум 85%           |
+| Покрытие функций   | 92,31%         | PASS | Минимум 85%           |
+| Покрытие ветвей    | 91,15%         | PASS | Минимум 75%           |
+| PostgreSQL         | 1/1 PASS       | PASS | npm run test:db       |
+| Релизные документы | PASS           | PASS | npm run release:files |
+| Docker image       | Не выполнялось | PASS | GitHub Actions        |
+| Smoke              | Не выполнялось | PASS | GitHub Actions        |
 
 Результат локальной проверки:
 
@@ -354,14 +354,14 @@ npm run restore -- tasks.dump tip_tasks_restore --confirm
 
 Утилита pg_restore --list подтвердила наличие таблиц categories и tasks, данных, последовательностей, ограничений и индексов.
 
-| Проверка | Результат |
-|---|---|
-| Создание резервной копии | PASS |
-| Чтение содержимого резервной копии | PASS |
-| Запрет перезаписи существующего файла | PASS |
-| Запрет восстановления в основную базу | PASS |
-| Восстановление в tip_tasks_restore | PASS |
-| Автоматический тест варианта | PASS |
+| Проверка                              | Результат |
+| ------------------------------------- | --------- |
+| Создание резервной копии              | PASS      |
+| Чтение содержимого резервной копии    | PASS      |
+| Запрет перезаписи существующего файла | PASS      |
+| Запрет восстановления в основную базу | PASS      |
+| Восстановление в tip_tasks_restore    | PASS      |
+| Автоматический тест варианта          | PASS      |
 
 Ограничение: для восстановления требуется пустая учебная база и доверенная резервная копия. Утилиты pg_dump и pg_restore должны быть доступны через PATH.
 
