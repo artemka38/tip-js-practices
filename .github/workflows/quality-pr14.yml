@@ -1,0 +1,153 @@
+name: Quality PR14
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-check:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: practice-14
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: tip_tasks_test
+          POSTGRES_USER: tip_app
+          POSTGRES_PASSWORD: tip_password
+        options: >-
+          --health-cmd "pg_isready -U tip_app -d tip_tasks_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+        ports:
+          - 5432:5432
+
+    env:
+      DATABASE_URL: postgresql://tip_app:tip_password@127.0.0.1:5432/tip_tasks_test
+      POSTGRES_DB: tip_tasks
+      POSTGRES_USER: tip_app
+      POSTGRES_PASSWORD: tip_password
+      API_PORT: 5505
+      RELEASE_VERSION: 1.0.0
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: practice-14/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Release check
+        run: npm run release:check
+
+      - name: Check Dockerfile
+        run: docker build --check .
+
+      - name: Build production image
+        run: docker build --tag tip-pr14:1.0.0 .
+
+      - name: Inspect production image
+        run: |
+          docker image inspect tip-pr14:1.0.0 \
+            --format 'User={{.Config.User}} Size={{.Size}}'
+
+      - name: Start Docker Compose
+        run: |
+          docker compose config --quiet
+          docker compose up --build -d --wait --wait-timeout 120
+
+      - name: Show running containers
+        run: |
+          docker compose ps
+          docker ps
+
+      - name: Smoke test
+        run: npm run smoke
+
+      - name: Check health endpoints
+        run: |
+          curl -fsS http://127.0.0.1:5505/health/live
+          echo
+          curl -fsS http://127.0.0.1:5505/health/ready
+          echo
+          curl -fsS http://127.0.0.1:5505/api/health
+          echo
+
+      - name: Check data persistence
+        run: |
+          CREATED=$(curl -fsS \
+            -X POST http://127.0.0.1:5505/api/tasks \
+            -H "Content-Type: application/json" \
+            -d '{"title":"Persistence test","priority":"high","categoryId":1}')
+
+          echo "$CREATED"
+
+          ID=$(echo "$CREATED" | jq -er '.data.id')
+
+          docker compose restart api
+
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors \
+            http://127.0.0.1:5505/health/ready
+
+          RESTORED=$(curl -fsS \
+            "http://127.0.0.1:5505/api/tasks/$ID")
+
+          echo "$RESTORED"
+
+          echo "$RESTORED" | jq -e \
+            --argjson id "$ID" \
+            '.data.id == $id and .data.title == "Persistence test" and .data.priority == "high" and .data.categoryId == 1'
+
+      - name: Check database failure
+        run: |
+          docker compose stop db
+
+          LIVE=$(curl -sS --max-time 30 \
+            -o /tmp/live.json -w '%{http_code}' \
+            http://127.0.0.1:5505/health/live)
+
+          READY=$(curl -sS --max-time 30 \
+            -o /tmp/ready.json -w '%{http_code}' \
+            http://127.0.0.1:5505/health/ready)
+
+          echo "Liveness HTTP: $LIVE"
+          cat /tmp/live.json
+          echo
+
+          echo "Readiness HTTP: $READY"
+          cat /tmp/ready.json
+          echo
+
+          test "$LIVE" = "200"
+          test "$READY" = "503"
+
+          docker compose start db
+
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors \
+            http://127.0.0.1:5505/health/ready
+
+          npm run smoke
+
+      - name: Show API JSON logs
+        if: always()
+        run: docker compose logs --tail=50 api
+
+      - name: Stop Docker Compose
+        if: always()
+        run: docker compose down
